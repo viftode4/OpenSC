@@ -1,0 +1,23 @@
+name: fuzz-pkcs15
+on:
+  push:
+    branches: ['ci-fuzz-pkcs15-*']
+  workflow_dispatch:
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and fuzz
+        run: bash ci/fuzz.sh > fuzz-out.txt 2>&1; cat fuzz-out.txt | tail -80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fuzz-logs
+          path: |
+            /tmp/run.log
+            /tmp/src.log
+            /tmp/fz.log
+            /tmp/corpus
+          if-no-files-found: warn
