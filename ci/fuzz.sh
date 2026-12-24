@@ -3,7 +3,7 @@ export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -qq >/dev/null 2>&1
 sudo apt-get install -y -qq clang libssl-dev libreadline-dev libcmocka-dev autoconf automake libtool pkg-config zlib1g-dev flex bison >/dev/null 2>&1; echo APT=$?
 ./bootstrap >/tmp/bs.log 2>&1; echo BOOT=$?
-CC=clang ./configure --disable-shared --disable-pcsc --enable-fuzzing FUZZING_LIBS=-fsanitize=fuzzer,address,undefined CFLAGS='-g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer' LDFLAGS='-fsanitize=address,undefined' >/tmp/cf.log 2>&1; echo CONF=$?
+CC=clang ./configure --disable-shared --disable-pcsc --enable-fuzzing FUZZING_LIBS=-fsanitize=fuzzer,address,undefined CFLAGS='-g -O1 -fsanitize=address,undefined -fsanitize-coverage=trace-pc-guard,trace-cmp -fno-omit-frame-pointer' LDFLAGS='-fsanitize=address,undefined' >/tmp/cf.log 2>&1; echo CONF=$?
 make -j4 -C src >/tmp/src.log 2>&1; echo SRC=$?
 make -C src/tests/fuzzing fuzz_pkcs15_decode >/tmp/fz.log 2>&1; echo FUZZB=$?
 cd src/tests/fuzzing && mkdir -p /tmp/corpus
